@@ -100,8 +100,8 @@ Answer using only the information in the reviews above. If the reviews don't con
 if __name__ == "__main__":
     df = pd.read_parquet("data/processed/all_beauty_with_sentiment_full.parquet")
 
-    #print("Building vector store (this may take a few minutes for embeddings)...")
-    #build_vector_store(df, limit=3000)  # start with a subset to test faster
+    print("Building vector store (this may take a few minutes for embeddings)...")
+    build_vector_store(df, limit=10000)  # start with a subset to test faster
 
     print("\nVector store ready. Testing a question...\n")
     question = "What do customers complain about most with brow or tint products?"
