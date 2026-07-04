@@ -1,0 +1,110 @@
+import os
+import pandas as pd
+import chromadb
+from chromadb.utils import embedding_functions
+from dotenv import load_dotenv
+from groq import Groq
+
+load_dotenv()
+client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+
+CHROMA_PATH = "data/chroma_db"
+COLLECTION_NAME = "product_reviews"
+
+def build_vector_store(df, limit=None):
+    """
+    Builds a Chroma vector store from reviews + product descriptions.
+    Each review becomes a searchable chunk, tagged with product metadata.
+    """
+    chroma_client = chromadb.PersistentClient(path=CHROMA_PATH)
+
+    embedding_fn = embedding_functions.SentenceTransformerEmbeddingFunction(
+        model_name="all-MiniLM-L6-v2"
+    )
+
+    # Reset collection if it already exists, so reruns don't duplicate data
+    try:
+        chroma_client.delete_collection(COLLECTION_NAME)
+    except Exception:
+        pass
+
+    collection = chroma_client.create_collection(
+        name=COLLECTION_NAME,
+        embedding_function=embedding_fn
+    )
+
+    data = df.copy()
+    if limit:
+        data = data.sample(n=limit, random_state=42)
+
+    documents = []
+    metadatas = []
+    ids = []
+
+    for idx, row in data.iterrows():
+        doc_text = f"Product: {row['product_title']}\nRating: {row['rating']}\nReview: {row['text']}"
+        documents.append(doc_text)
+        metadatas.append({
+            "parent_asin": str(row["parent_asin"]),
+            "product_title": str(row["product_title"]),
+            "rating": float(row["rating"])
+        })
+        ids.append(f"review_{idx}")
+
+    # Chroma prefers batched inserts for large volumes
+    batch_size = 500
+    for i in range(0, len(documents), batch_size):
+        collection.add(
+            documents=documents[i:i+batch_size],
+            metadatas=metadatas[i:i+batch_size],
+            ids=ids[i:i+batch_size]
+        )
+        print(f"Indexed {min(i+batch_size, len(documents))}/{len(documents)} reviews")
+
+    return collection
+
+def get_collection():
+    chroma_client = chromadb.PersistentClient(path=CHROMA_PATH)
+    embedding_fn = embedding_functions.SentenceTransformerEmbeddingFunction(
+        model_name="all-MiniLM-L6-v2"
+    )
+    return chroma_client.get_collection(name=COLLECTION_NAME, embedding_function=embedding_fn)
+
+def ask_question(question, n_results=8):
+    """
+    Retrieves relevant reviews and asks the LLM to answer using them as context.
+    """
+    collection = get_collection()
+    results = collection.query(query_texts=[question], n_results=n_results)
+
+    retrieved_docs = results["documents"][0]
+    context = "\n---\n".join(retrieved_docs)
+
+    prompt = f"""You are answering a question using real customer reviews as context.
+
+Context (customer reviews):
+{context}
+
+Question: {question}
+
+Answer using only the information in the reviews above. If the reviews don't contain enough information to answer, say so. Be specific and cite what customers actually said.  Do not start with generic phrases like "Based on the reviews provided" — jump straight into the substance. Keep each point brief."""
+
+    response = client.chat.completions.create(
+        model="llama-3.1-8b-instant",
+        messages=[{"role": "user", "content": prompt}],
+        temperature=0.3,
+        max_tokens=500
+    )
+    return response.choices[0].message.content
+
+if __name__ == "__main__":
+    df = pd.read_parquet("data/processed/all_beauty_with_sentiment_full.parquet")
+
+    #print("Building vector store (this may take a few minutes for embeddings)...")
+    #build_vector_store(df, limit=3000)  # start with a subset to test faster
+
+    print("\nVector store ready. Testing a question...\n")
+    question = "What do customers complain about most with brow or tint products?"
+    answer = ask_question(question)
+    print(f"Q: {question}\n")
+    print(f"A: {answer}")
