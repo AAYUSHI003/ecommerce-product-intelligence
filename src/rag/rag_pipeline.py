@@ -70,7 +70,7 @@ def get_collection():
     )
     return chroma_client.get_collection(name=COLLECTION_NAME, embedding_function=embedding_fn)
 
-def ask_question(question, n_results=8):
+def ask_question(question, n_results=15):
     """
     Retrieves relevant reviews and asks the LLM to answer using them as context.
     """
@@ -87,13 +87,13 @@ Context (customer reviews):
 
 Question: {question}
 
-Answer using only the information in the reviews above. If the reviews don't contain enough information to answer, say so. Be specific and cite what customers actually said.  Do not start with generic phrases like "Based on the reviews provided" — jump straight into the substance. Keep each point brief."""
+Answer using only the information in the reviews above. If the reviews don't contain enough information to answer, say so. Keep each point brief. Answer in 3-4 sentences of flowing prose, not a numbered list. Focus on the 2-3 most recurring themes only, not every individual complaint. Mention a specific product by name only if it adds real value. Be specific and grounded in what customers actually said, but keep it concise enough to read in 10 seconds. Do not start with generic phrases like "Based on the reviews provided" — jump straight into the substance."""
 
     response = client.chat.completions.create(
         model="llama-3.1-8b-instant",
         messages=[{"role": "user", "content": prompt}],
         temperature=0.3,
-        max_tokens=500
+        max_tokens=300
     )
     return response.choices[0].message.content
 
