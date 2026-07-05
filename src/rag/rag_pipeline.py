@@ -70,14 +70,23 @@ def get_collection():
     )
     return chroma_client.get_collection(name=COLLECTION_NAME, embedding_function=embedding_fn)
 
-def ask_question(question, n_results=15):
+def ask_question(question, n_results=15, parent_asin=None):
     """
     Retrieves relevant reviews and asks the LLM to answer using them as context.
+    If parent_asin is provided, only searches reviews for that specific product.
     """
     collection = get_collection()
-    results = collection.query(query_texts=[question], n_results=n_results)
 
+    query_kwargs = {"query_texts": [question], "n_results": n_results}
+    if parent_asin:
+        query_kwargs["where"] = {"parent_asin": str(parent_asin)}
+
+    results = collection.query(**query_kwargs)
     retrieved_docs = results["documents"][0]
+
+    if not retrieved_docs:
+        return "There isn't enough review data for this specific product to answer that question."
+
     context = "\n---\n".join(retrieved_docs)
 
     prompt = f"""You are answering a question using real customer reviews as context.
@@ -87,7 +96,7 @@ Context (customer reviews):
 
 Question: {question}
 
-Answer using only the information in the reviews above. If the reviews don't contain enough information to answer, say so. Keep each point brief. Answer in 3-4 sentences of flowing prose, not a numbered list. Focus on the 2-3 most recurring themes only, not every individual complaint. Mention a specific product by name only if it adds real value. Be specific and grounded in what customers actually said, but keep it concise enough to read in 10 seconds. Do not start with generic phrases like "Based on the reviews provided" — jump straight into the substance."""
+Answer in 3-4 sentences of flowing prose, not a numbered list. Focus on the 2-3 most recurring themes only, not every individual complaint. Be specific and grounded only in what these specific reviews say — do not generalize to other products or the broader market. Do not start with generic phrases like "Based on the reviews provided" — jump straight into the substance."""
 
     response = client.chat.completions.create(
         model="llama-3.1-8b-instant",
@@ -96,6 +105,7 @@ Answer using only the information in the reviews above. If the reviews don't con
         max_tokens=300
     )
     return response.choices[0].message.content
+
 
 if __name__ == "__main__":
     df = pd.read_parquet("data/processed/all_beauty_with_sentiment_full.parquet")
