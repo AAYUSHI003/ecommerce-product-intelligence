@@ -81,10 +81,10 @@ def compute_fake_review_score(df):
     return df
 
 if __name__ == "__main__":
-    df = pd.read_parquet("data/processed/all_beauty_with_sentiment_full.parquet")
+    df = pd.read_parquet("data/processed/all_beauty_curated_with_sentiment.parquet")
 
     print("Checking for near-duplicate reviews...")
-    df = flag_duplicate_text(df, sample_size=3000)  # subset for speed; embeddings on 10k takes longer
+    df = flag_duplicate_text(df, sample_size=8000)  # subset for speed; embeddings on 10k takes longer
 
     print("Checking for low-effort extreme-rating reviews...")
     df = flag_low_effort_extreme_rating(df)
@@ -101,7 +101,7 @@ if __name__ == "__main__":
     print("\nTop suspicious reviews:")
     print(suspicious[["text", "rating", "fake_review_suspicion_score", "fake_review_reasons"]].head(10))
 
-    df.to_parquet("data/processed/all_beauty_with_fake_review_flags.parquet")
-    print("\nSaved to data/processed/all_beauty_with_fake_review_flags.parquet")
+    df.to_parquet("data/processed/all_beauty_curated_final.parquet")
+    print("\nSaved to data/processed/all_beauty_curated_final.parquet")
 
     

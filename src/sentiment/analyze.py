@@ -1,7 +1,7 @@
 import pandas as pd
 from transformers import pipeline
 
-def load_data(path="data/processed/all_beauty_merged.parquet"):
+def load_data(path="data/processed/all_beauty_curated.parquet"):
     return pd.read_parquet(path)
 
 def rating_to_sentiment(rating):
@@ -13,15 +13,13 @@ def rating_to_sentiment(rating):
     else:
         return "NEUTRAL"  # 3 stars is ambiguous
 
+from tqdm import tqdm
+
 def run_sentiment_analysis(df, text_column="text", sample_size=None, batch_size=32):
-    """
-    Runs sentiment analysis on review text using a pretrained model.
-    Adds sentiment_label, sentiment_score, expected_sentiment, and sentiment_mismatch.
-    """
     sentiment_model = pipeline(
         "sentiment-analysis",
         model="distilbert-base-uncased-finetuned-sst-2-english",
-        device=-1  # CPU; change to 0 if you have a GPU set up
+        device=-1
     )
 
     if sample_size:
@@ -29,13 +27,16 @@ def run_sentiment_analysis(df, text_column="text", sample_size=None, batch_size=
 
     texts = df[text_column].astype(str).apply(lambda x: x[:512]).tolist()
 
-    print(f"Running sentiment on {len(texts)} reviews (this may take a few minutes)...")
-    results = sentiment_model(texts, truncation=True, batch_size=batch_size)
+    print(f"Running sentiment on {len(texts)} reviews...")
+    results = []
+    for i in tqdm(range(0, len(texts), batch_size)):
+        batch = texts[i:i+batch_size]
+        batch_results = sentiment_model(batch, truncation=True)
+        results.extend(batch_results)
 
     df["sentiment_label"] = [r["label"] for r in results]
     df["sentiment_score"] = [r["score"] for r in results]
 
-    # Mismatch feature: does text sentiment disagree with the star rating?
     df["expected_sentiment"] = df["rating"].apply(rating_to_sentiment)
     df["sentiment_mismatch"] = (
         (df["expected_sentiment"] != "NEUTRAL") &
@@ -60,8 +61,8 @@ if __name__ == "__main__":
         ["text", "rating", "sentiment_label", "sentiment_score"]
     ].head(5))
 
-    df_with_sentiment.to_parquet("data/processed/all_beauty_with_sentiment_full.parquet")
-    print("\nSaved full results to data/processed/all_beauty_with_sentiment_full.parquet")
+    df_with_sentiment.to_parquet("data/processed/all_beauty_curated_with_sentiment.parquet")
+    print("\nSaved full results to data/processed/all_beauty_with_sentiment.parquet")
 
 
 #Below script for when we first checked for only 100 samples

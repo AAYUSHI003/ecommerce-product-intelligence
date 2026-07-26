@@ -11,7 +11,7 @@ st.set_page_config(page_title="Product Intelligence Dashboard", layout="wide")
 
 @st.cache_data
 def load_data():
-    return pd.read_parquet("data/processed/all_beauty_with_fake_review_flags.parquet")
+    return pd.read_parquet("data/processed/all_beauty_curated_final.parquet")
 
 df = load_data()
 
@@ -23,7 +23,8 @@ product_df = df[df["product_title"] == selected_title]
 parent_asin = product_df["parent_asin"].iloc[0]
 
 st.title(selected_title)
-st.caption(f"{len(product_df)} reviews · Average rating: {product_df['rating'].mean():.1f} ⭐")
+total_on_amazon = int(product_df["rating_number"].iloc[0])
+st.caption(f"Showing {len(product_df)} of {total_on_amazon} total ratings on Amazon · Average rating: {product_df['rating'].mean():.1f} ⭐")
 
 tab1, tab2, tab3, tab4 = st.tabs(["📊 Overview", "🤖 AI Summary", "📝 Reviews", "💬 Ask a Question"])
 

@@ -108,10 +108,10 @@ Answer in 3-4 sentences of flowing prose, not a numbered list. Focus on the 2-3 
 
 
 if __name__ == "__main__":
-    df = pd.read_parquet("data/processed/all_beauty_with_sentiment_full.parquet")
+    df = pd.read_parquet("data/processed/all_beauty_curated_final.parquet")
 
     print("Building vector store (this may take a few minutes for embeddings)...")
-    build_vector_store(df, limit=10000)  # start with a subset to test faster
+    build_vector_store(df, limit=None)  # index everything - it's a manageable size now
 
     print("\nVector store ready. Testing a question...\n")
     question = "What do customers complain about most with brow or tint products?"
