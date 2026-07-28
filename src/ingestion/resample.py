@@ -10,7 +10,12 @@ def build_curated_sample(meta_path, reviews_path, min_reviews_per_product=20, to
     meta = pd.read_parquet(meta_path)
     reviews = pd.read_json(reviews_path, lines=True)
 
+    # Guard: empty JSONL produces a column-less DataFrame — return empty early
+    if reviews.empty or "parent_asin" not in reviews.columns:
+        return pd.DataFrame()
+
     # Only consider products that genuinely have enough reviews on Amazon
+
     eligible_products = meta[meta["rating_number"] >= min_reviews_per_product]
     print(f"Products with at least {min_reviews_per_product} total reviews: {len(eligible_products)}")
 

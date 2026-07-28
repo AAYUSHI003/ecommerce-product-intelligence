@@ -1,0 +1,39 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Version control
+.git/
+.gitignore
+
+# Raw data — too large for the image; only processed data is needed
+data/raw/
+
+# Notebooks
+notebooks/
+
+# Test artifacts
+.pytest_cache/
+htmlcov/
+.coverage
+*.xml
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
