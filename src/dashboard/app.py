@@ -18,10 +18,23 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+import numpy as np
+
 # ── Data ─────────────────────────────────────────────────────────────────────
 @st.cache_data
 def load_data():
-    return pd.read_parquet("data/processed/all_beauty_curated_final.parquet")
+    data = pd.read_parquet("data/processed/all_beauty_curated_final.parquet")
+    # Ensure boolean column is clean — parquet sometimes stores as object-dtype
+    if "sentiment_mismatch" in data.columns:
+        data["sentiment_mismatch"] = data["sentiment_mismatch"].astype(bool)
+    # Parquet stores list columns as numpy arrays, which are unhashable.
+    # Convert ALL object-dtype columns containing arrays to plain Python lists.
+    for col in data.columns:
+        if data[col].dtype == object:
+            data[col] = data[col].apply(
+                lambda x: x.tolist() if isinstance(x, np.ndarray) else x
+            )
+    return data
 
 df = load_data()
 
@@ -184,8 +197,14 @@ with tab5:
     st.markdown("#### Key metrics")
     m1, m2, m3, m4 = st.columns(4)
 
-    def pct(series, condition):
-        return f"{series[condition].mean() * 100:.0f}%"
+    def pct(bool_series):
+        """Returns percentage of True values in a boolean Series."""
+        return f"{bool_series.astype(bool).mean() * 100:.0f}%"
+
+    mismatch_a = df_a["sentiment_mismatch"].astype(bool)
+    mismatch_b = df_b["sentiment_mismatch"].astype(bool)
+    suspicious_a = (df_a["fake_review_suspicion_score"] >= 2)
+    suspicious_b = (df_b["fake_review_suspicion_score"] >= 2)
 
     m1.metric(
         "Avg rating",
@@ -195,15 +214,13 @@ with tab5:
     m2.metric("Reviews (A vs B)", len(df_a), delta=f"{len(df_a) - len(df_b):+d}")
     m3.metric(
         "Mismatch %",
-        pct(df_a, df_a["sentiment_mismatch"]),
-        delta=f"{df_a['sentiment_mismatch'].mean() - df_b['sentiment_mismatch'].mean():+.1%} vs B",
+        pct(mismatch_a),
+        delta=f"{mismatch_a.mean() - mismatch_b.mean():+.1%} vs B",
     )
-    suspicious_a = (df_a["fake_review_suspicion_score"] >= 2).mean()
-    suspicious_b = (df_b["fake_review_suspicion_score"] >= 2).mean()
     m4.metric(
         "Suspicious %",
-        f"{suspicious_a * 100:.0f}%",
-        delta=f"{suspicious_a - suspicious_b:+.1%} vs B",
+        pct(suspicious_a),
+        delta=f"{suspicious_a.mean() - suspicious_b.mean():+.1%} vs B",
     )
 
     # ── Rating distribution comparison ────────────────────────────────────────
@@ -258,7 +275,7 @@ with tab6:
         st.dataframe(
             trending.sort_values("Review Count", ascending=False)
             .head(10)[["Review Count", "Avg Rating"]],
-            use_container_width=True,
+            width="stretch",
         )
 
         st.markdown("#### ⭐ Highest rated products")
@@ -266,7 +283,7 @@ with tab6:
             trending[trending["Review Count"] >= 20]
             .sort_values("Avg Rating", ascending=False)
             .head(10)[["Avg Rating", "Review Count"]],
-            use_container_width=True,
+            width="stretch",
         )
 
     with trend_col2:
@@ -274,12 +291,12 @@ with tab6:
         st.dataframe(
             trending.sort_values("Suspicious %", ascending=False)
             .head(10)[["Suspicious %", "Review Count", "Avg Rating"]],
-            use_container_width=True,
+            width="stretch",
         )
 
         st.markdown("#### ⚠️ Highest sentiment mismatch rate")
         st.dataframe(
             trending.sort_values("Mismatch %", ascending=False)
             .head(10)[["Mismatch %", "Avg Rating", "Review Count"]],
-            use_container_width=True,
+            width="stretch",
         )

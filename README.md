@@ -1,3 +1,13 @@
+---
+title: E-commerce Product Intelligence
+emoji: 🛍️
+colorFrom: purple
+colorTo: blue
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # 🛍️ E-commerce Product Intelligence
 
 > An end-to-end NLP & LLM pipeline that turns raw Amazon review data into actionable product insights — with fake review detection, sentiment mismatch analysis, AI-generated summaries, and a RAG-powered Q&A dashboard.

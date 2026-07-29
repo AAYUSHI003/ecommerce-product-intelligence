@@ -223,3 +223,9 @@ data/
 *.parquet
 *.jsonl
 *.csv
+
+# BUT allow the deployment-critical data through
+!data/processed/
+!data/processed/all_beauty_curated_final.parquet
+!data/chroma_db/
+!data/chroma_db/**

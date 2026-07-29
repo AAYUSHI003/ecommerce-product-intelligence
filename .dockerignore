@@ -37,3 +37,16 @@ htmlcov/
 # OS
 .DS_Store
 Thumbs.db
+
+# Secrets — never bake into the image
+.env
+.envrc
+
+# Unnecessary for deployment
+tests/
+debug_rag.py
+docker-compose.yml
+PROJECT_MEMORY.md
+pytest.ini
+*.md
+!README.md

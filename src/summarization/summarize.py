@@ -2,9 +2,14 @@ import os
 import pandas as pd
 from dotenv import load_dotenv
 from groq import Groq
+import streamlit as st
 
 load_dotenv()
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+api_key = os.getenv("GROQ_API_KEY")
+if not api_key and hasattr(st, "secrets") and "GROQ_API_KEY" in st.secrets:
+    api_key = st.secrets["GROQ_API_KEY"]
+
+client = Groq(api_key=api_key)
 
 def summarize_chunk(reviews_text, product_title):
     """Summarizes a chunk of reviews for one product."""

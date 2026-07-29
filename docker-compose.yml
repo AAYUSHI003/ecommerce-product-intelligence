@@ -6,7 +6,7 @@ services:
     image: ecomm-intel:latest
     container_name: ecomm_intel_dashboard
     ports:
-      - "8501:8501"
+      - "7860:7860"
     volumes:
       # Mount data directory so the container always uses the latest processed files
       - ./data/processed:/app/data/processed:ro
