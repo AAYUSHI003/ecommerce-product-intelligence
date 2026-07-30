@@ -213,7 +213,7 @@ Tests use synthetic DataFrames and mocked external calls — no real data files,
 | **📊 Overview** | Review count, avg rating, mismatch %, rating distribution bar chart, sentiment breakdown, suspicion score histogram |
 | **🤖 AI Summary** | On-demand Groq Map-Reduce summary of all reviews for the selected product |
 | **📝 Reviews** | Paginated review browser with sentiment mismatch ⚠️ and suspicion 🚩 badges; filter by suspicious only; CSV download |
-| **💬 Ask a Question** | RAG Q&A — type any question, get a grounded answer from actual reviews |
+| **💬 Ask a Question** | RAG Q&A — type any question regarding the product, get a grounded answer from actual reviews |
 | **🔀 Compare Products** | Side-by-side metric comparison of two products |
 | **📈 Trending** | Dataset-wide leaderboard: most-reviewed, highest suspicion rate, worst sentiment mismatch |
 
