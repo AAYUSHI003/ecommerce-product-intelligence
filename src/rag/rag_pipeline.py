@@ -104,7 +104,7 @@ Question: {question}
 Answer in 3-4 sentences of flowing prose, not a numbered list. Focus on the 2-3 most recurring themes only, not every individual complaint. Be specific and grounded only in what these specific reviews say — do not generalize to other products or the broader market. Do not start with generic phrases like "Based on the reviews provided" — jump straight into the substance."""
 
     response = client.chat.completions.create(
-        model="llama-3.1-8b-instant",
+        model="openai/gpt-oss-20b",
         messages=[{"role": "user", "content": prompt}],
         temperature=0.3,
         max_tokens=300

@@ -21,7 +21,7 @@ Here are some reviews:
 Summarize the key themes in 3-4 sentences: what customers like, what they dislike, and any recurring complaints or praise. Be specific and concise. Do not start with generic phrases like "Based on the reviews" — jump straight into the substance.."""
 
     response = client.chat.completions.create(
-        model="llama-3.1-8b-instant",
+        model="openai/gpt-oss-20b",
         messages=[{"role": "user", "content": prompt}],
         temperature=0.3,
         max_tokens=200
