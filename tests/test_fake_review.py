@@ -127,18 +127,30 @@ class TestComputeFakeReviewScore:
         result = compute_fake_review_score(df)
         assert result["fake_review_suspicion_score"].iloc[0] == 0
 
-    def test_max_score_all_signals(self):
-        """Near-duplicate + unverified + extreme + low-effort → max composite score."""
+    def test_short_verified_negative_review_not_suspicious(self):
+        """A blunt but verified review must not be flagged on brevity alone."""
         df = make_review_df(
-            texts=["Love it"],   # 2 words = low effort
+            texts=["Don't waste your money"],
+            ratings=[1],
+            verified=[True],
+            is_near_duplicate=[False],
+        )
+        df = flag_low_effort_extreme_rating(df)
+        result = compute_fake_review_score(df)
+        assert result["fake_review_suspicion_score"].iloc[0] == 0
+
+    def test_max_score_all_signals(self):
+        """Near-duplicate + unverified + extreme rating → max composite score."""
+        df = make_review_df(
+            texts=["Love it"],
             ratings=[5],
             verified=[False],
             is_near_duplicate=[True],
         )
         df = flag_low_effort_extreme_rating(df)
         result = compute_fake_review_score(df)
-        # near-dup (+2) + unverified+extreme (+1) + low-effort+unverified (+1) = 4
-        assert result["fake_review_suspicion_score"].iloc[0] == 4
+        # near-dup (+2) + unverified+extreme (+1) = 3
+        assert result["fake_review_suspicion_score"].iloc[0] == 3
 
     def test_reasons_column_added(self):
         """fake_review_reasons column must always be present."""

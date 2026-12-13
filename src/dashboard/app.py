@@ -96,8 +96,8 @@ with tab1:
         )
         st.bar_chart(suspicion_counts)
         st.caption(
-            "Score ≥ 2 is flagged as suspicious. Signals: near-duplicate text (+2), "
-            "unverified + extreme rating (+1), low-effort + unverified (+1)."
+            "near-duplicate text (+2), unverified purchase with an extreme rating (+1)."
+            "A review needs a total of at least 2 to be flagged."
         )
 
 # ─────────────────────────────────────────────────────────────────────────────

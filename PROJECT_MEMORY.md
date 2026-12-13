@@ -77,7 +77,7 @@ ecommerce-product-intelligence/
 3. **Fake Review Detection (`src/fake_review/detector.py`)**:
    - Model: `sentence-transformers/all-MiniLM-L6-v2` for cosine similarity cosine-matching ($\ge 0.92$ threshold for near-duplicate texts).
    - Identifies low-effort extreme ratings ($\le 4$ words on 1 or 5 star reviews).
-   - Computes `fake_review_suspicion_score` combining duplicate text (+2 weight), unverified purchase + extreme rating (+1), and low-effort + unverified (+1).
+   - Computes `fake_review_suspicion_score` combining within-product near-duplicate text (+2) and unverified purchase + extreme rating (+1). Reviews scoring >= 2 are flagged. Short reviews alone are not penalized, since brief negative reviews like "Don't waste your money" are normal.
 
 4. **Summarization (`src/summarization/summarize.py`)**:
    - Map phase: Breaks reviews into 15-review chunks and calls Groq `llama-3.1-8b-instant` to summarize key praise/complaints.

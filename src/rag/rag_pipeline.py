@@ -107,16 +107,22 @@ Answer in 3-4 sentences of flowing prose, not a numbered list. Focus on the 2-3 
         model="openai/gpt-oss-20b",
         messages=[{"role": "user", "content": prompt}],
         temperature=0.3,
-        max_tokens=300
+        max_tokens=2000,
+        reasoning_effort="low",
     )
-    return response.choices[0].message.content
 
+    choice = response.choices[0]
+    answer = choice.message.content
+    if not answer or not answer.strip():
+        return (f"[No answer generated. finish_reason={choice.finish_reason}, "
+                f"usage={response.usage}]")
+    return answer
 
 if __name__ == "__main__":
     df = pd.read_parquet("data/processed/all_beauty_curated_final.parquet")
 
     print("Building vector store (this may take a few minutes for embeddings)...")
-    build_vector_store(df, limit=None)  # index everything - it's a manageable size now
+    # build_vector_store(df, limit=None)  # index everything - it's a manageable size now
 
     print("\nVector store ready. Testing a question...\n")
     question = "What do customers complain about most with brow or tint products?"
